@@ -1,7 +1,7 @@
 # Read this before changing code
 
 ## Project
-This is a new school-club AS Level Mathematics question-bank website.
+This is a new school-club AS Level Computer Science question-bank website.
 Classify questions only by syllabus position and difficulty (easy, medium, hard). No question-type field.
 The student's data teammate collects and checks real questions. Do not collect or download question data unless explicitly assigned.
 The supplied records are placeholders; demo-1 and demo-2 are not official syllabus references.

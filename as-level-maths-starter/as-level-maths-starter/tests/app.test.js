@@ -143,7 +143,7 @@ test('HTTP API, filters, pagination, errors, and static boundaries', async (t) =
       assert.ok(response.headers.get('content-type').startsWith(type));
       assert.ok((await response.text()).length > 50);
     }
-    for (const path of ['/.env', '/database/sample.json', '/storage/as-maths.sqlite', '/AGENTS.md', '/__proto__', '/constructor']) {
+    for (const path of ['/.env', '/database/sample.json', '/storage/as-cs.sqlite', '/AGENTS.md', '/__proto__', '/constructor']) {
       assert.equal((await fetch(`${base}${path}`)).status, 404, path);
     }
     const head = await fetch(`${base}/`, { method: 'HEAD' });

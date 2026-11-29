@@ -1,6 +1,6 @@
-# AS Level Mathematics — Club Starter
+# AS Level Computer Science — Club Starter
 
-A small, working starting point for the club's new AS Level Mathematics website.
+A small, working starting point for the club's new AS Level Computer Science website.
 Question classification uses syllabus position and difficulty only; there is no question-type field.
 The data teammate will collect and check the real questions. This project includes placeholders only.
 
@@ -21,11 +21,12 @@ Open **http://127.0.0.1:3000**. Try syllabus position `demo-1`, select a difficu
 Stop the server with Ctrl+C. `npm test` runs the automated checks.
 If PowerShell blocks `npm.ps1`, use `npm.cmd` instead of `npm`.
 
-The importer creates `storage/as-maths.sqlite` and loads four placeholder records.
+The importer creates `storage/as-cs.sqlite` and loads four placeholder records.
 `demo-1` and `demo-2` are example positions, not official syllabus references.
 It can be rerun: existing IDs are updated, unrelated records are kept.
 Starting without an import creates an empty database; the page shows an empty state.
 The database remains on disk after stopping the server.
+Existing installations can keep their database by setting `DATABASE_PATH` to its current path before starting the updated app. A fresh CS installation uses `storage/as-cs.sqlite`.
 
 Optional: copy `.env.example` to `.env` to set HOST, PORT, or DATABASE_PATH.
 The default host accepts connections only from your own computer.
@@ -116,5 +117,5 @@ For a private repository, check the account's Actions allowance before enabling 
 ## What this starter includes
 
 Working data import, persistent database, API, text search, syllabus-position and difficulty filters, pagination, answer display, and responsive styling.
-This is a structure to extend, with placeholder content. Accounts, PDF uploads, editing screens, mathematical formula rendering, feedback storage, and automatic server deployment are not implemented.
+This is a structure to extend, with placeholder content. Accounts, PDF uploads, editing screens, feedback storage, and automatic server deployment are not implemented.
 Read `infra/README.md` before putting it on the club's server.

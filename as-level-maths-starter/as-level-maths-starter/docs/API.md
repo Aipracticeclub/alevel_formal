@@ -1,6 +1,6 @@
 # Shared connection format
 
-This new site is for AS Level Mathematics. A owns the data, B the API, and D the browser calls.
+This new site is for AS Level Computer Science. A owns the data, B the API, and D the browser calls.
 Coordinate field changes together. The data teammate collects real questions; this starter contains placeholders only.
 
 ## Question record
@@ -13,7 +13,7 @@ The importer accepts a non-empty JSON array:
     "id": "demo-001",
     "syllabus": "demo-1",
     "difficulty": "easy",
-    "question": "[Placeholder] Replace with an AS Level Mathematics question.",
+    "question": "[Placeholder] Replace with an AS Level Computer Science question.",
     "answer": "[Placeholder] Replace with the checked answer."
   }
 ]
@@ -62,7 +62,7 @@ HTTP 200:
       "id": "demo-001",
       "syllabus": "demo-1",
       "difficulty": "easy",
-      "question": "[Placeholder] Replace with an AS Level Mathematics question.",
+      "question": "[Placeholder] Replace with an AS Level Computer Science question.",
       "answer": "[Placeholder] Replace with the checked answer."
     }
   ],

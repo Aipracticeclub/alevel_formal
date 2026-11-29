@@ -3,7 +3,7 @@ import { readFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
 // Used by both the API and importer. SQLite files stay outside Git.
-export function openDatabase(filename = process.env.DATABASE_PATH || 'storage/as-maths.sqlite') {
+export function openDatabase(filename = process.env.DATABASE_PATH || 'storage/as-cs.sqlite') {
   if (filename !== ':memory:') mkdirSync(dirname(resolve(filename)), { recursive: true });
   const db = new DatabaseSync(filename);
   try {
