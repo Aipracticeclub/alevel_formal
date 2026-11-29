@@ -23,13 +23,13 @@ export function validateQuestions(records) {
       }
       result[field] = value;
     }
-    const difficulty = typeof record.difficulty === 'string' ? record.difficulty.trim() : '';
-    if (!['easy', 'medium', 'hard'].includes(difficulty)) {
-      throw new Error(`${label}: difficulty must be easy, medium, or hard.`);
+    const category = typeof record.category === 'string' ? record.category.trim() : '';
+    if (!['calculation', 'definition', 'explanation', 'scenario usage'].includes(category)) {
+      throw new Error(`${label}: category must be calculation, definition, explanation, or scenario usage.`);
     }
     if (ids.has(result.id)) throw new Error(`${label}: duplicate id ${result.id}.`);
     ids.add(result.id);
-    return { ...result, difficulty };
+    return { ...result, category };
   });
 }
 
@@ -37,14 +37,14 @@ export function validateQuestions(records) {
 export function importQuestions(db, records) {
   const questions = validateQuestions(records);
   const save = db.prepare(`
-    INSERT INTO questions (id, syllabus, difficulty, question, answer)
+    INSERT INTO questions (id, syllabus, category, question, answer)
     VALUES (?, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET syllabus=excluded.syllabus,
-      difficulty=excluded.difficulty, question=excluded.question, answer=excluded.answer
+      category=excluded.category, question=excluded.question, answer=excluded.answer
   `);
   db.exec('BEGIN IMMEDIATE');
   try {
-    for (const q of questions) save.run(q.id, q.syllabus, q.difficulty, q.question, q.answer);
+    for (const q of questions) save.run(q.id, q.syllabus, q.category, q.question, q.answer);
     db.exec('COMMIT');
     return questions.length;
   } catch (error) {

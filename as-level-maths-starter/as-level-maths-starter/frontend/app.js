@@ -4,7 +4,7 @@ const PAGE_SIZE = 20;
 const form = document.querySelector("#search-form");
 const queryInput = document.querySelector("#query");
 const syllabusInput = document.querySelector("#syllabus");
-const difficultySelect = document.querySelector("#difficulty");
+const categorySelect = document.querySelector("#category");
 const resultsList = document.querySelector("#results");
 const resultsCount = document.querySelector("#results-count");
 const message = document.querySelector("#message");
@@ -17,13 +17,13 @@ let currentOffset = 0;
 let activeRequest;
 let submittedQuery = "";
 let submittedSyllabus = "";
-let submittedDifficulty = "";
+let submittedCategory = "";
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   submittedQuery = queryInput.value.trim();
   submittedSyllabus = syllabusInput.value.trim();
-  submittedDifficulty = difficultySelect.value;
+  submittedCategory = categorySelect.value;
   currentOffset = 0;
   loadQuestions();
 });
@@ -43,7 +43,7 @@ function makeQuestionCard(question) {
   item.className = "question-card";
   const metadata = document.createElement("p");
   metadata.className = "question-meta";
-  metadata.textContent = `${question.syllabus} · ${question.difficulty}`;
+  metadata.textContent = `${question.syllabus} · ${question.category ?? "Awaiting classification"}`;
   const heading = document.createElement("h2");
   heading.className = "question-text";
   heading.textContent = question.question;
@@ -66,7 +66,7 @@ async function loadQuestions() {
   const params = new URLSearchParams({
     q: submittedQuery,
     syllabus: submittedSyllabus,
-    difficulty: submittedDifficulty,
+    category: submittedCategory,
     limit: String(PAGE_SIZE),
     offset: String(currentOffset),
   });

@@ -25,17 +25,17 @@ function json(req, res, status, body) {
 function searchOptions(params) {
   const q = (params.get('q') || '').trim();
   const syllabus = (params.get('syllabus') || '').trim();
-  const difficulty = (params.get('difficulty') || '').trim();
+  const category = (params.get('category') || '').trim();
   const limitText = params.get('limit') ?? '20';
   const offsetText = params.get('offset') ?? '0';
   const limit = Number(limitText);
   const offset = Number(offsetText);
-  if (q.length > 200 || syllabus.length > 120 || !['', 'easy', 'medium', 'hard'].includes(difficulty) ||
+  if (q.length > 200 || syllabus.length > 120 || !['', 'calculation', 'definition', 'explanation', 'scenario usage'].includes(category) ||
       !/^\d+$/.test(limitText) || !Number.isSafeInteger(limit) || limit < 1 || limit > 100 ||
       !/^\d+$/.test(offsetText) || !Number.isSafeInteger(offset) || offset < 0) {
     return null;
   }
-  return { q, syllabus, difficulty, limit, offset };
+  return { q, syllabus, category, limit, offset };
 }
 
 // Exported so tests can use a temporary database and an available port.
@@ -56,7 +56,7 @@ export function createApp(db) {
       if (url.pathname === '/api/questions') {
         const options = searchOptions(url.searchParams);
         if (!options) return json(req, res, 400, { error: {
-          code: 'INVALID_QUERY', message: 'Use q up to 200 characters, syllabus up to 120, difficulty easy/medium/hard, limit 1-100 and offset 0 or greater.'
+          code: 'INVALID_QUERY', message: 'Use q up to 200 characters, syllabus up to 120, category calculation, definition, explanation, or scenario usage, limit 1-100 and offset 0 or greater.'
         } });
         return json(req, res, 200, listQuestions(db, options));
       }

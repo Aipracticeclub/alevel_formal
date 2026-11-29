@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { DatabaseSync } from 'node:sqlite';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -10,10 +11,10 @@ import { createApp } from '../backend/server.js';
 
 // Keep test data independent of the sample file that A may replace.
 const sample = [
-  { id: 'demo-001', syllabus: 'demo-1', difficulty: 'easy', question: 'First test question', answer: 'First answer' },
-  { id: 'demo-002', syllabus: 'demo-1', difficulty: 'medium', question: 'Second test question', answer: 'Second answer' },
-  { id: 'demo-003', syllabus: 'demo-2', difficulty: 'medium', question: 'Third test question', answer: 'Third answer' },
-  { id: 'demo-004', syllabus: 'demo-2', difficulty: 'hard', question: 'Test pagination', answer: 'Fourth answer' }
+  { id: 'demo-001', syllabus: 'demo-1', category: 'calculation', question: 'First test question', answer: 'First answer' },
+  { id: 'demo-002', syllabus: 'demo-1', category: 'definition', question: 'Second test question', answer: 'Second answer' },
+  { id: 'demo-003', syllabus: 'demo-2', category: 'explanation', question: 'Third test question', answer: 'Third answer' },
+  { id: 'demo-004', syllabus: 'demo-2', category: 'scenario usage', question: 'Test pagination', answer: 'Fourth answer' }
 ];
 
 test('bundled sample data follows the import contract', () => {
@@ -21,13 +22,13 @@ test('bundled sample data follows the import contract', () => {
   assert.doesNotThrow(() => validateQuestions(records));
 });
 
-test('import normalizes whitespace and rejects invalid difficulty before writing', () => {
+test('import normalizes whitespace and rejects invalid category before writing', () => {
   const db = openDatabase(':memory:');
   try {
-    importQuestions(db, [{ ...sample[0], id: '  demo-001  ', difficulty: ' easy ', syllabus: ' demo-1 ' }]);
-    assert.equal(db.prepare('SELECT difficulty FROM questions WHERE id = ?').get('demo-001').difficulty, 'easy');
+    importQuestions(db, [{ ...sample[0], id: '  demo-001  ', category: ' calculation ', syllabus: ' demo-1 ' }]);
+    assert.equal(db.prepare('SELECT category FROM questions WHERE id = ?').get('demo-001').category, 'calculation');
     assert.equal(db.prepare('SELECT syllabus FROM questions WHERE id = ?').get('demo-001').syllabus, 'demo-1');
-    assert.throws(() => importQuestions(db, [{ ...sample[0], difficulty: 1 }]), /difficulty/);
+    assert.throws(() => importQuestions(db, [{ ...sample[0], category: 1 }]), /category/);
   } finally { db.close(); }
 });
 
@@ -56,7 +57,7 @@ test('invalid data and duplicate IDs do not partially import', () => {
     for (const records of [
       [], {}, [null],
       [sample[0], sample[0]],
-      [{ ...sample[0], answer: 'Changed' }, { ...sample[1], difficulty: 'unknown' }],
+      [{ ...sample[0], answer: 'Changed' }, { ...sample[1], category: 'unknown' }],
       [{ ...sample[0], question: ' ' }],
       [{ ...sample[0], id: 'x'.repeat(101) }]
     ]) assert.throws(() => importQuestions(db, records));
@@ -99,13 +100,15 @@ test('HTTP API, filters, pagination, errors, and static boundaries', async (t) =
     assert.deepEqual(data.items[0], sample[0]);
   });
 
-  await t.test('text, syllabus position, difficulty, combined filters and no matches', async () => {
+  await t.test('text, syllabus position, category, combined filters and no matches', async () => {
     const search = async params => (await fetch(`${base}/api/questions?${new URLSearchParams(params)}`)).json();
     assert.equal((await search({ q: 'PAGINATION' })).total, 1);
     assert.equal((await search({ syllabus: 'demo-1' })).total, 2);
-    assert.equal((await search({ difficulty: 'medium' })).total, 2);
-    assert.equal((await search({ syllabus: 'demo-1', difficulty: 'medium' })).total, 1);
-    assert.equal((await search({ syllabus: 'demo-1', difficulty: 'hard' })).total, 0);
+    for (const record of sample) {
+      assert.deepEqual((await search({ category: record.category })).items, [record]);
+    }
+    assert.equal((await search({ syllabus: 'demo-1', category: 'definition' })).total, 1);
+    assert.equal((await search({ syllabus: 'demo-1', category: 'scenario usage' })).total, 0);
     assert.equal((await search({ syllabus: 'demo-1', q: 'pagination' })).total, 0);
     assert.deepEqual((await search({ q: 'no-such-question' })).items, []);
     assert.equal((await search({ q: '%' })).total, 0);
@@ -123,7 +126,7 @@ test('HTTP API, filters, pagination, errors, and static boundaries', async (t) =
   });
 
   await t.test('bad input and unsupported routes/methods use documented errors', async () => {
-    for (const query of ['limit=0', 'limit=101', 'limit=abc', 'offset=-1', 'offset=1.5', 'offset=9007199254740992', 'difficulty=unknown', `syllabus=${'a'.repeat(121)}`, `q=${'a'.repeat(201)}`]) {
+    for (const query of ['limit=0', 'limit=101', 'limit=abc', 'offset=-1', 'offset=1.5', 'offset=9007199254740992', 'category=unknown', `syllabus=${'a'.repeat(121)}`, `q=${'a'.repeat(201)}`]) {
       const response = await fetch(`${base}/api/questions?${query}`);
       assert.equal(response.status, 400, query);
       assert.equal((await response.json()).error.code, 'INVALID_QUERY');
@@ -151,4 +154,30 @@ test('HTTP API, filters, pagination, errors, and static boundaries', async (t) =
     assert.equal(await head.text(), '');
     assert.ok(head.headers.get('content-security-policy').includes("script-src 'self'"));
   });
+});
+
+test('existing question banks keep their records and can be classified by ID', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'club-upgrade-'));
+  const file = join(directory, 'old.sqlite');
+  let db = new DatabaseSync(file);
+  try {
+    db.exec(`CREATE TABLE questions (
+      id TEXT PRIMARY KEY NOT NULL, syllabus TEXT NOT NULL,
+      difficulty TEXT NOT NULL CHECK (difficulty IN ('easy','medium','hard')),
+      question TEXT NOT NULL, answer TEXT NOT NULL
+    )`);
+    const record = sample[0];
+    db.prepare('INSERT INTO questions VALUES (?, ?, ?, ?, ?)').run(
+      record.id, record.syllabus, 'hard', record.question, record.answer);
+    db.close();
+    db = openDatabase(file);
+    assert.deepEqual({ ...db.prepare('SELECT * FROM questions').get() }, { ...record, category: null });
+    importQuestions(db, [record]);
+    db.close();
+    db = openDatabase(file);
+    assert.deepEqual({ ...db.prepare('SELECT * FROM questions').get() }, record);
+  } finally {
+    if (db.isOpen) db.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
 });

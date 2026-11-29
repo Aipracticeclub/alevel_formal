@@ -12,7 +12,7 @@ The importer accepts a non-empty JSON array:
   {
     "id": "demo-001",
     "syllabus": "demo-1",
-    "difficulty": "easy",
+    "category": "calculation",
     "question": "[Placeholder] Replace with an AS Level Computer Science question.",
     "answer": "[Placeholder] Replace with the checked answer."
   }
@@ -23,14 +23,14 @@ The importer accepts a non-empty JSON array:
 | --- | --- |
 | id | Unique text ID; 1-100 characters |
 | syllabus | Position in the chosen syllabus; text, 1-120 characters |
-| difficulty | Exactly `easy`, `medium`, or `hard` |
+| category | Exactly `calculation`, `definition`, `explanation`, or `scenario usage` |
 | question | Plain text, 1-20000 characters |
 | answer | Plain text, 1-20000 characters |
 
 All five fields are required. Text is trimmed and must not be empty.
-There is no question-type field. `demo-1` and `demo-2` are placeholders, not official syllabus codes.
+`demo-1` and `demo-2` are placeholders, not official syllabus codes.
 A assigns actual references from the team's chosen syllabus; no exam board is assumed here.
-Difficulty labels are team judgements, not official exam-board ratings.
+Choose the main task: `calculation` for computing a result, `definition` for stating a meaning, `explanation` for describing how or why, and `scenario usage` for applying knowledge to a given situation.
 
 IDs must be unique within an input file. Importing an existing ID updates its row;
 absent IDs are kept. Invalid input imports nothing. Extra input fields are ignored.
@@ -42,7 +42,7 @@ Formula rendering, diagrams and PDF references are future work, not part of this
 | --- | --- | --- |
 | q | empty | Literal substring in question or syllabus; maximum 200 characters |
 | syllabus | empty | Exact syllabus-position match; maximum 120 characters |
-| difficulty | empty | `easy`, `medium`, or `hard` |
+| category | empty | `calculation`, `definition`, `explanation`, or `scenario usage` |
 | limit | 20 | Integer from 1 to 100 |
 | offset | 0 | Non-negative safe integer |
 
@@ -51,7 +51,7 @@ Text search is case-insensitive for ASCII English letters, without full Unicode 
 Results sort by syllabus text ascending, then ID ascending. Syllabus order is lexical, not numeric.
 Unknown query parameters are ignored.
 
-Example: `/api/questions?syllabus=demo-1&difficulty=easy&limit=20&offset=0`
+Example: `/api/questions?syllabus=demo-1&category=calculation&limit=20&offset=0`
 
 HTTP 200:
 
@@ -61,7 +61,7 @@ HTTP 200:
     {
       "id": "demo-001",
       "syllabus": "demo-1",
-      "difficulty": "easy",
+      "category": "calculation",
       "question": "[Placeholder] Replace with an AS Level Computer Science question.",
       "answer": "[Placeholder] Replace with the checked answer."
     }
@@ -73,6 +73,7 @@ HTTP 200:
 ```
 
 No matches is HTTP 200 with `items: []` and `total: 0`.
+For migrated records, `category` may be `null` until classified. These rows appear in unfiltered results. Every new import requires a category.
 Answers are public in this practice starter.
 
 ## GET /api/health
@@ -87,7 +88,7 @@ HTTP 200: `{ "status": "ok" }`. Confirms the API can query its database.
 
 | Status | Code | Meaning |
 | --- | --- | --- |
-| 400 | INVALID_QUERY | Invalid query length, difficulty, or pagination |
+| 400 | INVALID_QUERY | Invalid query length, category, or pagination |
 | 404 | NOT_FOUND | Unknown page or endpoint |
 | 405 | METHOD_NOT_ALLOWED | Use GET or HEAD |
 | 500 | INTERNAL_ERROR | Server failure; details stay in server logs |

@@ -1,7 +1,7 @@
 # AS Level Computer Science — Club Starter
 
 A small, working starting point for the club's new AS Level Computer Science website.
-Question classification uses syllabus position and difficulty only; there is no question-type field.
+Question classification uses syllabus position and one category per question: calculation, definition, explanation, or scenario usage.
 The data teammate will collect and check the real questions. This project includes placeholders only.
 
 **Browser -> Node.js API -> SQLite database**, all in one project.
@@ -17,7 +17,7 @@ npm run import
 npm start
 ```
 
-Open **http://127.0.0.1:3000**. Try syllabus position `demo-1`, select a difficulty, and expand an answer.
+Open **http://127.0.0.1:3000**. Try syllabus position `demo-1`, select a category, and expand an answer.
 Stop the server with Ctrl+C. `npm test` runs the automated checks.
 If PowerShell blocks `npm.ps1`, use `npm.cmd` instead of `npm`.
 
@@ -25,7 +25,7 @@ The importer creates `storage/as-cs.sqlite` and loads four placeholder records.
 `demo-1` and `demo-2` are example positions, not official syllabus references.
 It can be rerun: existing IDs are updated, unrelated records are kept.
 Starting without an import creates an empty database; the page shows an empty state.
-The database remains on disk after stopping the server.
+The database remains on disk after stopping the server. Back up an existing bank before upgrading. On first open the app replaces difficulty with category and keeps all questions and answers. Existing rows show “Awaiting classification” until the data teammate imports the same IDs with categories.
 Existing installations can keep their database by setting `DATABASE_PATH` to its current path before starting the updated app. A fresh CS installation uses `storage/as-cs.sqlite`.
 
 Optional: copy `.env.example` to `.env` to set HOST, PORT, or DATABASE_PATH.
@@ -90,7 +90,7 @@ npm run import -- path/to/questions.json
 ```
 
 See `docs/API.md` for validation rules. The full file is validated before any rows are changed.
-Your data teammate chooses the actual syllabus references and checks difficulty labels with the team.
+Your data teammate chooses the actual syllabus references and checks category labels with the team.
 
 ## Upload this project to GitHub
 
@@ -116,6 +116,6 @@ For a private repository, check the account's Actions allowance before enabling 
 
 ## What this starter includes
 
-Working data import, persistent database, API, text search, syllabus-position and difficulty filters, pagination, answer display, and responsive styling.
+Working data import, persistent database, API, text search, syllabus-position and category filters, pagination, answer display, and responsive styling.
 This is a structure to extend, with placeholder content. Accounts, PDF uploads, editing screens, feedback storage, and automatic server deployment are not implemented.
 Read `infra/README.md` before putting it on the club's server.

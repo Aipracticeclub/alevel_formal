@@ -2,7 +2,7 @@
 
 ## Project
 This is a new school-club AS Level Computer Science question-bank website.
-Classify questions only by syllabus position and difficulty (easy, medium, hard). No question-type field.
+Classify questions only by syllabus position and category (calculation, definition, explanation, scenario usage). Choose the main task the question asks the student to perform.
 The student's data teammate collects and checks real questions. Do not collect or download question data unless explicitly assigned.
 The supplied records are placeholders; demo-1 and demo-2 are not official syllabus references.
 Stack: Node.js 24, SQLite, plain HTML/CSS/JavaScript. No framework or npm dependencies.
@@ -35,7 +35,7 @@ These are coordination boundaries. A task may cross them, but explain cross-modu
 - `backend/questions.js` runs SQL and returns `{ items, total, limit, offset }`.
 - `database/db.js` opens SQLite; `database/schema.sql` defines its tables.
 - `database/import.js` validates JSON records and writes them in one transaction (all rows succeed or none do).
-- The five record fields are `id`, `syllabus`, `difficulty`, `question`, and `answer`. Exact rules and examples are in `docs/API.md`.
+- The five record fields are `id`, `syllabus`, `category`, `question`, and `answer`. Exact rules and examples are in `docs/API.md`.
 
 ## Keep changes small
 - Edit an existing module before adding another layer. Use plain functions and descriptive names.
@@ -61,7 +61,7 @@ For browser changes, also run `node --check frontend/app.js` and check the affec
 If your AI tool cannot execute commands, give the student the commands and report them as not run.
 
 ## Connection rules
-- Frontend calls relative URLs such as `/api/questions?syllabus=demo-1&difficulty=easy`. Never put database access in browser code.
+- Frontend calls relative URLs such as `/api/questions?syllabus=demo-1&category=calculation`. Never put database access in browser code.
 - Use `docs/API.md` as the shared request, response, and data format. Update it when an agreed format changes.
 - Use SQL parameters for user input and `textContent` for question text. Never render database text as HTML.
 - Server settings come from `.env`; `.env.example` is the shareable example. Keep secrets and real database files out of Git.
