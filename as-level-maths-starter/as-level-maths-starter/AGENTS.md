@@ -1,7 +1,7 @@
 # Read this before changing code
 
 ## Project
-This is a new school-club AS Level Computer Science question-bank website.
+This is a new school-club IGCSE Computer Science question-bank website; AS Level Computer Science will follow once the IGCSE bank is in place.
 Classify questions only by syllabus position and category (calculation, definition, explanation, scenario usage). Choose the main task the question asks the student to perform.
 The student's data teammate collects and checks real questions. Do not collect or download question data unless explicitly assigned.
 The supplied records are placeholders; demo-1 and demo-2 are not official syllabus references.
@@ -20,19 +20,21 @@ Keep this structure simple. Do not copy in another website or replace the stack.
 | Role | Main files | Connects to |
 | --- | --- | --- |
 | A: data and database | `database/` | B uses the schema; imports use the documented JSON fields |
-| B: backend API | `backend/` | A's database and D's frontend, using `docs/API.md` |
+| B: HTTP API and request validation | `backend/server.js`, `docs/API.md` | Uses D's `listQuestions()` and A's schema; publishes the shared API contract |
 | C: server and domain | `infra/`, `.env.example` | Runs the same app on Alibaba Cloud; see `infra/README.md` |
-| D: page structure, search, device support | `frontend/index.html`, `frontend/app.js` | Calls `/api/questions`; coordinates markup with E |
+| D: search (interface and query), page structure, device support | `frontend/index.html`, `frontend/app.js`, `backend/questions.js` | Owns search, filter, sort and pagination behaviour; calls `/api/questions`; coordinates markup with E and the API contract with B |
 | E: appearance | `frontend/styles.css` | Keeps IDs used by D's JavaScript intact; coordinates markup changes with D |
 | F: testing and coordination | `tests/`, task descriptions | Checks the full workflow and coordinates shared changes |
 | G/H: feedback and new features | GitHub Issues, then the relevant module | Work with that module's owner and use its existing API |
 
 These are coordination boundaries. A task may cross them, but explain cross-module changes.
 
+Search is one feature with two halves. D owns the interface in `frontend/app.js` and the search, filter, sort and pagination SQL in `backend/questions.js`; B owns request validation and the HTTP response in `backend/server.js`. D may change `backend/questions.js` directly; B must not change search behaviour without D's review, and D must not change the HTTP contract without B's review.
+
 ## Find the connection
 - `frontend/app.js` sends filters to `backend/server.js` using `/api/questions`.
 - `backend/server.js` validates query parameters and calls `listQuestions()` in `backend/questions.js`.
-- `backend/questions.js` runs SQL and returns `{ items, total, limit, offset }`.
+- `backend/questions.js` runs the search SQL and returns `{ items, total, limit, offset }`. D owns this query layer; B owns the HTTP layer above it.
 - `database/db.js` opens SQLite; `database/schema.sql` defines its tables.
 - `database/import.js` validates JSON records and writes them in one transaction (all rows succeed or none do).
 - The five record fields are `id`, `syllabus`, `category`, `question`, and `answer`. Exact rules and examples are in `docs/API.md`.

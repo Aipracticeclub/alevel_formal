@@ -81,7 +81,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const db = openDatabase();
   const server = createApp(db);
   server.on('error', (error) => { console.error(error.message); db.close(); process.exitCode = 1; });
-  server.listen(port, host, () => console.log(`AS Level Computer Science: http://${host}:${port}`));
+  server.listen(port, host, () => console.log(`IGCSE Computer Science: http://${host}:${port}`));
   for (const signal of ['SIGINT', 'SIGTERM']) {
     process.once(signal, () => server.close(() => db.close()));
   }

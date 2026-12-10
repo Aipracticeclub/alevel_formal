@@ -1,4 +1,5 @@
-// B owns API queries. Keep the response fields aligned with docs/API.md.
+// D owns search, filter, sort and pagination queries. B owns the HTTP layer in server.js.
+// Keep the response fields aligned with docs/API.md.
 export function listQuestions(db, { q = '', syllabus = '', category = '', limit = 20, offset = 0 }) {
   const conditions = [];
   const values = [];
