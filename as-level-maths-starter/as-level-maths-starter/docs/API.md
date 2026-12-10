@@ -1,7 +1,8 @@
 # Shared connection format
 
-This new site is for AS Level Computer Science. A owns the data, B the API, and D the browser calls.
-Coordinate field changes together. The data teammate collects real questions; this starter contains placeholders only.
+This new site starts with IGCSE Computer Science; AS Level Computer Science will follow. A owns the data, B owns the HTTP API, and D owns the browser calls plus the search queries in `backend/questions.js`.
+D owns search, filter and sort behaviour; B owns request validation and the HTTP response. Coordinate field or ordering changes with both owners.
+The data teammate collects real questions; this starter contains placeholders only.
 
 ## Question record
 
@@ -13,7 +14,7 @@ The importer accepts a non-empty JSON array:
     "id": "demo-001",
     "syllabus": "demo-1",
     "category": "calculation",
-    "question": "[Placeholder] Replace with an AS Level Computer Science question.",
+    "question": "[Placeholder] Replace with an IGCSE Computer Science question.",
     "answer": "[Placeholder] Replace with the checked answer."
   }
 ]
@@ -48,7 +49,7 @@ Formula rendering, diagrams and PDF references are future work, not part of this
 
 Empty filters apply no restriction. Filters combine with AND.
 Text search is case-insensitive for ASCII English letters, without full Unicode case folding.
-Results sort by syllabus text ascending, then ID ascending. Syllabus order is lexical, not numeric.
+Results sort by syllabus text ascending, then ID ascending. Syllabus order is lexical, not numeric, so `10.1` sorts before `2.1`; a numeric order is a separate search change in `backend/questions.js`.
 Unknown query parameters are ignored.
 
 Example: `/api/questions?syllabus=demo-1&category=calculation&limit=20&offset=0`
@@ -62,7 +63,7 @@ HTTP 200:
       "id": "demo-001",
       "syllabus": "demo-1",
       "category": "calculation",
-      "question": "[Placeholder] Replace with an AS Level Computer Science question.",
+      "question": "[Placeholder] Replace with an IGCSE Computer Science question.",
       "answer": "[Placeholder] Replace with the checked answer."
     }
   ],

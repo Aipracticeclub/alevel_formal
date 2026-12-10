@@ -1,6 +1,6 @@
-# AS Level Computer Science — Club Starter
+# IGCSE Computer Science — Club Starter
 
-A small, working starting point for the club's new AS Level Computer Science website.
+A small, working starting point for the club's new IGCSE Computer Science website. AS Level Computer Science will follow once the IGCSE bank is in place.
 Question classification uses syllabus position and one category per question: calculation, definition, explanation, or scenario usage.
 The data teammate will collect and check the real questions. This project includes placeholders only.
 
@@ -35,13 +35,13 @@ The default host accepts connections only from your own computer.
 
 ```text
 AGENTS.md               Short instructions for every AI
-frontend/               D: page and search; E: appearance
+frontend/               D: search interface and page; E: appearance
   index.html
   app.js
   styles.css
-backend/                B: API and database queries
+backend/                B: HTTP API and request validation
   server.js
-  questions.js
+  questions.js          D: search, filter, sort and pagination queries
 database/               A: schema, import, sample data
   db.js
   schema.sql
@@ -58,6 +58,7 @@ G and H collect feedback, then develop features in the relevant folder with its 
 
 One search follows this path:
 `frontend/app.js` -> `backend/server.js` -> `backend/questions.js` -> SQLite.
+D owns the first and third steps for search; B owns the HTTP step.
 The same path returns JSON to the browser, where `app.js` creates the result cards.
 Separately, `database/import.js` validates an input file and saves its records to SQLite.
 
@@ -79,6 +80,7 @@ Make the smallest working change, run the relevant checks, and report the result
 ```
 
 The model does not need access to every file. Start with the two shared documents and the files for its task.
+Search work belongs to D in both `frontend/app.js` and `backend/questions.js`; B reviews the HTTP contract.
 If the AI cannot run commands, the student runs them and sends back the output.
 
 ## Import your own data
